@@ -1,3 +1,6 @@
 [submodule "layer_1/CV_InfraredCamera/Infrared_Bird_Detection"]
 	path = layer_1/CV_InfraredCamera/Infrared_Bird_Detection
 	url = https://huggingface.co/Roszczyk/Infrared_Bird_Detection
+[submodule "layer_2/rmfuser"]
+	path = layer_2/rmfuser
+	url = https://github.com/Roszczyk/rmfuser
