@@ -1,6 +1,6 @@
-from src.simulation_cases.case_01 import main_case_01
-from src.simulation_cases.bos2026 import scenario_01_low_uncertainty, scenario_02_high_uncertainty, test_number_of_sensors, scenario_03_bayesian_calibrated
-from src.fusion import FusionLibrary
+from simulation_cases.case_01 import main_case_01
+from simulation_cases.bos2026 import scenario_01_low_uncertainty, scenario_02_high_uncertainty, test_number_of_sensors, scenario_03_bayesian_calibrated
+from rmfuser.src.fusion import FusionLibrary
 
 
 if __name__ == "__main__":

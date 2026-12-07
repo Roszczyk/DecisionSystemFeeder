@@ -1,8 +1,8 @@
-from src.states import State, StateMeasured
-from src.environment import Environment, Metric
-from src.sensor import ScalarSensor, LabelThreshold, conditional_probabilities_matrix_helper
-from src.fusion import FusionLibrary
-from src.simulation import Simulation
+from rmfuser.src.states import State, StateMeasured
+from rmfuser.src.environment import Environment, Metric
+from rmfuser.src.sensor import ScalarSensor, LabelThreshold, conditional_probabilities_matrix_helper
+from rmfuser.src.fusion import FusionLibrary
+from rmfuser.src.simulation import Simulation
 
 import random
 from copy import deepcopy
