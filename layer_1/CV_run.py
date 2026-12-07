@@ -77,18 +77,18 @@ if __name__ == "__main__":
                                 CONF_THRESHOLD_RGB, True, False)
             if check_if_publish(previous_state_rgb_1, results_rgb_1, COOLDOWN):
                 mqtt.publish("Feeder/CV/RGB1", results_rgb_1.to_mqtt_json())
-            previous_state_rgb_1 = results_rgb_1.save_as_previous()
+                previous_state_rgb_1 = results_rgb_1.save_as_previous()
             time.sleep(SLEEP_TIME_BETWEEN_CAMERAS)
             results_rgb_2 = detect(CAMERA_RGB_2, lambda x: model_rgb(x, verbose=False)[0], 
                                 CONF_THRESHOLD_RGB2, False, False)
             if check_if_publish(previous_state_rgb_2, results_rgb_2, COOLDOWN):
                 mqtt.publish("Feeder/CV/RGB2", results_rgb_2.to_mqtt_json())
-            previous_state_rgb_2 = results_rgb_2.save_as_previous()
+                previous_state_rgb_2 = results_rgb_2.save_as_previous()
             time.sleep(SLEEP_TIME_BETWEEN_CAMERAS)
             results_ir = detect(CAMERA_IR, model_ir, CONF_THRESHOLD_IR, False, True)
             if check_if_publish(previous_state_ir, results_ir, COOLDOWN):
                 mqtt.publish("Feeder/CV/IR", results_ir.to_mqtt_json())
-            previous_state_ir = results_ir.save_as_previous()
+                previous_state_ir = results_ir.save_as_previous()
             time.sleep(SLEEP_TIME_BETWEEN_ITERATIONS)
         except Exception as e:
             print(f"======= Exception happened =======")
