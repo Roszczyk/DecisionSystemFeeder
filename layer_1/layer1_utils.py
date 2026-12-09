@@ -34,8 +34,8 @@ class CV_Det:
             # TODO: Maybe here it's possible to work out some better method...
         prep_dict = dict({
             "is_detected" : 1 if self.is_detected else 0,
-            "how_many" : self.how_many,
-            "certainty" : common_certainty
+            "how_many" : int(self.how_many),
+            "certainty" : float(common_certainty)
         })
         return json.dumps(prep_dict)
 
