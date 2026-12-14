@@ -1,9 +1,8 @@
-from rmfuser.src.states import State, StateMeasured
-from rmfuser.src.environment import Environment, Metric
-from rmfuser.src.sensor import ScalarSensor, SimpleSensor, ComputerVision, \
-    LabelThreshold, conditional_probabilities_matrix_helper
-from rmfuser.src.fusion import FusionLibrary
-from rmfuser.src.simulation import Simulation
+from ..rmfuser.src.states import State, StateMeasured
+from ..rmfuser.src.environment import Environment, Metric
+from ..rmfuser.src.sensor import ScalarSensor, SimpleSensor, ComputerVision, LabelThreshold
+from ..rmfuser.src.fusion import FusionLibrary
+from ..rmfuser.src.simulation import Simulation
 
 import random
 from copy import deepcopy
@@ -88,7 +87,7 @@ def main_feeder_simulation(fusion_methods : list[str] = None, iterations : int =
         StateMeasured([states[0]], friendly_name="bird"),
         StateMeasured([states[1], states[2]], friendly_name="no bird")
     ]
-    from src.sensor import BoundingBox
+    from ..rmfuser.src.sensor import BoundingBox
     def get_bounding_boxes(environment : Environment, frequency_of_mistakes : float, detection_threshold : float = 0.7):
         real_current_state = environment.get_current_state()
         output_bb = []
