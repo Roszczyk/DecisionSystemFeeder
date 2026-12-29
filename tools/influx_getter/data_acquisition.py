@@ -1,18 +1,33 @@
 import influxdb_client
 import sys
 
-from .secrets_finder import find_secrets_json, secrets_priority
+from secrets_finder import find_secrets_json, secrets_priority
 
 class AcquiredData:
-    def __init__(self, time, entity, value, unit):
+    def __init__(self, time, topic, field, value):
         self.time = time
-        self.entity = entity
+        self.topic = topic
+        self.field = field
         self.value = value
-        self.unit = unit
+        self.name = self.get_friendly_name()
+
+    def get_friendly_name(self):
+        return f"{self.topic.split("/")[-1]}/{self.field}"
+
+    def get_info(self):
+        return f"Value for {self.name} recorded at {self.time}: {self.value}"
+
+    def is_metadata(self):
+        METADATA_LABELS = ["battery", "linkquality", "device_temperature", "detection_interval", "power_outage_count",
+                           "sensitivity", "voltage"]
+        for label in METADATA_LABELS:
+            if label in self.field:
+                return True
+        return False
 
 
 class InfluxAcquire:
-    def __init__(self, url, bucket, org, verbose = True, interactive = False):
+    def __init__(self, url, org, bucket, verbose = True, interactive = False):
         self.url = url
         self.bucket = bucket
         self.org = org
@@ -29,12 +44,11 @@ class InfluxAcquire:
             org=org
             )
 
-    def acquire_data(self, time_in_minutes=10):
+    def acquire_data(self, time_in_minutes=10) -> list[AcquiredData]:
         query_api = self.client.query_api()
 
         QUERY = f'from(bucket:"{self.bucket}") \
-            |> range(start: -{time_in_minutes}m) \
-            |> filter(fn:(r) => r._field == "value")'
+            |> range(start: -{time_in_minutes}m)'
 
         data_acquired = query_api.query(query=QUERY, org=self.org)
 
@@ -42,7 +56,7 @@ class InfluxAcquire:
 
         for table in data_acquired:
             for record in table.records:
-                data.append(AcquiredData(record.get_time(), record.values["entity_id"], record.get_value(), record.get_measurement()))
+                data.append(AcquiredData(record.get_time(), record.values["topic"], record.values["_field"], record.get_value()))
 
         return data
 
