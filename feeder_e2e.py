@@ -2,11 +2,18 @@ from layer_2.src.rmfuser.src.sensor import Sensor, ComputerVision, SimpleSensor,
 from layer_2.src.rmfuser.src.states import State, StateMeasured
 from layer_2.src.rmfuser.src.environment import Environment
 from layer_2.src.rmfuser.src.fusion import FusionLibrary
+from tools.influx_getter.data_acquisition import InfluxAcquire, AcquiredData
 
 import time
 
-def get_from_influx():
-    pass # TODO
+class InfluxGetter:
+    def __init__(self, url, org, bucket):
+        self.influx = InfluxAcquire(url, org, bucket)
+
+    def get_from_influx(self) -> list[AcquiredData]:
+        data = [x for x in self.influx.acquire_data(60) if not x.is_metadata()]
+        # TODO: Filter the data to return only the last record for each metric. 
+        return data
 
 def get_computer_vision_sensors() -> list[Sensor]:
     pass # TODO
