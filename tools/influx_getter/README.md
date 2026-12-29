@@ -1,14 +1,13 @@
 ### Secret passwords and tokens
 
-To use passwords and tokens create a python file named ```passwords_gitignore.py```. The contents of this file should look like this:
+Secrets (passwords and tokens) should be saved in ```./secrets.json``` file similar to this:
 
-```sh  
-def get_token():
-    return "<your token>"
+```json
+{
+    "Influx_Token" : "",  
+    "Influx_Username" : "", 
+    "Influx_Password" : ""
+}
+```
 
-def get_org():
-    return "<your org>"
-
-def get_mqtt_password():
-    return "<your mqtt password>"
-  ```
+If the secrets file is not created, the ```interactive``` mode of running the [secrets_finder](./secrets_finder.py) is possible. In that case, the program will ask user for credentials and create a ```./secrets.json``` file. 
