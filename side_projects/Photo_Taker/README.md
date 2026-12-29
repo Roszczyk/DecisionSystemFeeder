@@ -14,6 +14,10 @@ pip install -r requirements.txt
 python main.py
 ```
 
+### Process
+
+<img width="983" height="1017" alt="algorytm_phototaker" src="https://github.com/user-attachments/assets/391779ee-2840-4773-a5be-b71f1ecf4eeb" />
+
 ### Output
 
 As an output you should get the set of pictures:
