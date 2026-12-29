@@ -10,10 +10,14 @@ class InfluxGetter:
     def __init__(self, url, org, bucket):
         self.influx = InfluxAcquire(url, org, bucket)
 
-    def get_from_influx(self) -> list[AcquiredData]:
+    def get_from_influx(self) -> dict[str, AcquiredData]:
         data = [x for x in self.influx.acquire_data(60) if not x.is_metadata()]
-        # TODO: Filter the data to return only the last record for each metric. 
-        return data
+        original_values = {}
+        for d in data:
+            if d.name not in original_values.keys() or \
+                    original_values[d.name].time < d.time:
+                original_values[d.name] = d
+        return original_values
 
 def get_computer_vision_sensors() -> list[Sensor]:
     pass # TODO
@@ -38,6 +42,7 @@ def run_fusion(
     sensors = get_computer_vision_sensors() + get_IoT_sensors()
     env = Environment(states)
     library = FusionLibrary().methods
+    influx = InfluxGetter("http://100.98.147.29:8086/", "FeederPW", "Feeder")
 
     if fusion_methods is None:
         fusion_methods = list(library.keys())
@@ -51,5 +56,5 @@ def run_fusion(
             pass # TODO
         time.sleep(cooldown_in_seconds)
 
-
+run_fusion()
 
