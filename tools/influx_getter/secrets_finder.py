@@ -81,5 +81,3 @@ def interactive_create_secrets(path = SECRETS_PATHS_BASIC_PRIORITY_DICT[1], verb
     with open(path, "w", encoding="utf-8") as f:
         secrets = json.dump(secrets, f)
     return secrets
-
-print(find_secrets_json())
