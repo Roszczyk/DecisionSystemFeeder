@@ -1,4 +1,4 @@
-from layer_2.src.rmfuser.src.sensor import Sensor, ComputerVision, SimpleSensor, ScalarSensor
+from layer_2.src.rmfuser.src.sensor import Sensor, ComputerVision, SimpleSensor, ScalarSensor, LabelThreshold
 from layer_2.src.rmfuser.src.states import State, StateMeasured
 from layer_2.src.rmfuser.src.environment import Environment
 from layer_2.src.rmfuser.src.fusion import FusionLibrary
@@ -10,8 +10,8 @@ class InfluxGetter:
     def __init__(self, url, org, bucket):
         self.influx = InfluxAcquire(url, org, bucket)
 
-    def get_from_influx(self) -> dict[str, AcquiredData]:
-        data = [x for x in self.influx.acquire_data(60) if not x.is_metadata()]
+    def get_from_influx(self, minutes=60) -> dict[str, AcquiredData]:
+        data = [x for x in self.influx.acquire_data(minutes) if not x.is_metadata()]
         original_values = {}
         for d in data:
             if d.name not in original_values.keys() or \
@@ -22,8 +22,33 @@ class InfluxGetter:
 def get_computer_vision_sensors() -> list[Sensor]:
     pass # TODO
 
-def get_IoT_sensors() -> list[Sensor]:
-    pass # TODO
+def get_IoT_sensors(influx_getter : InfluxGetter) -> list[Sensor]:
+    states = get_states()
+    simple_sensor_statemeasured = [StateMeasured([states[0]], friendly_name="idle"),
+                                    StateMeasured(states[1:], friendly_name="movement")]
+    def acquire_movement(env):
+        all_results = influx_getter.get_from_influx()
+        if "Movement/trigger_indicator_int" not in all_results.keys() or\
+                all_results["Movement/trigger_indicator_int"].value == 0:
+            return simple_sensor_statemeasured[0]
+        return simple_sensor_statemeasured[1]
+
+    movement_sensor = SimpleSensor("movement", simple_sensor_statemeasured, acquire_movement, 0.8)
+
+    vibrations_labels = [LabelThreshold(simple_sensor_statemeasured[0], 0, 5),
+                        LabelThreshold(simple_sensor_statemeasured[1], 5, 100)]
+
+    def acquire_vibrations(env):
+        all_results = influx_getter.get_from_influx()
+        if "Vibrations/strength" in all_results.keys():
+            return all_results["Vibrations/strength"].value
+        return 0
+
+    vibrations_sensor = ScalarSensor("vibrations", acquire_vibrations, 0, 1, 
+                                     vibrations_labels)
+
+    return [movement_sensor, vibrations_sensor]
+
 
 def get_states() -> list[State]:
     # those probabilities are very mock
