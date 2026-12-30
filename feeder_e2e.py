@@ -2,6 +2,7 @@ from layer_2.src.rmfuser.src.sensor import Sensor, ComputerVision, SimpleSensor,
 from layer_2.src.rmfuser.src.states import State, StateMeasured
 from layer_2.src.rmfuser.src.environment import Environment
 from layer_2.src.rmfuser.src.fusion import FusionLibrary
+from layer_1.layer1_utils import cv_detect, CV_Det
 from tools.influx_getter.data_acquisition import InfluxAcquire, AcquiredData
 
 import time
@@ -20,7 +21,20 @@ class InfluxGetter:
         return original_values
 
 def get_computer_vision_sensors() -> list[Sensor]:
-    pass # TODO
+    from layer_1.layer1_assets import MODEL_IR, MODEL_RGB, CAMERA_IR, CAMERA_RGB, CAMERA_RGB_2
+    states = get_states()
+    cv_sensor_statemeasured = [StateMeasured([states[0], states[2]], friendly_name="no-bird"),
+                                    StateMeasured([states[1]], friendly_name="bird")]
+    def detecting_ir(env):
+        cv_det = cv_detect(CAMERA_IR, MODEL_IR, 0.6, False, True)
+        #TODO
+    def detecting_rgb1(env):
+        cv_det = cv_detect(CAMERA_RGB, MODEL_RGB, 0.7, True, False)
+        #TODO    
+    def detecting_rgb2(env):
+        cv_det = cv_detect(CAMERA_RGB_2, MODEL_RGB, 0.7, False, False)
+        #TODO
+    
 
 def get_IoT_sensors(influx_getter : InfluxGetter) -> list[Sensor]:
     states = get_states()
@@ -63,11 +77,11 @@ def run_fusion(
     fusion_methods=None,
     verbose=True
 ):
-    states = get_states()
-    sensors = get_computer_vision_sensors() + get_IoT_sensors()
-    env = Environment(states)
     library = FusionLibrary().methods
     influx = InfluxGetter("http://100.98.147.29:8086/", "FeederPW", "Feeder")
+    states = get_states()
+    env = Environment(states)
+    sensors = get_computer_vision_sensors() + get_IoT_sensors(influx)
 
     if fusion_methods is None:
         fusion_methods = list(library.keys())
