@@ -7,6 +7,10 @@ from tools.influx_getter.data_acquisition import InfluxAcquire, AcquiredData
 
 import time
 
+CONF_THRESHOLD_RGB = 0.5
+CONF_THRESHOLD_IR = 0.7
+CONF_THRESHOLD_RGB2 = 0.5
+
 class InfluxGetter:
     def __init__(self, url, org, bucket):
         self.influx = InfluxAcquire(url, org, bucket)
@@ -26,14 +30,18 @@ def get_computer_vision_sensors() -> list[Sensor]:
     cv_sensor_statemeasured = [StateMeasured([states[0], states[2]], friendly_name="no-bird"),
                                     StateMeasured([states[1]], friendly_name="bird")]
     def detecting_ir(env):
-        cv_det = cv_detect(CAMERA_IR, MODEL_IR, 0.6, False, True)
+        cv_det = cv_detect(CAMERA_IR, MODEL_IR, CONF_THRESHOLD_IR, False, True)
         #TODO
     def detecting_rgb1(env):
-        cv_det = cv_detect(CAMERA_RGB, MODEL_RGB, 0.7, True, False)
+        cv_det = cv_detect(CAMERA_RGB, MODEL_RGB, CONF_THRESHOLD_RGB, True, False)
         #TODO    
     def detecting_rgb2(env):
-        cv_det = cv_detect(CAMERA_RGB_2, MODEL_RGB, 0.7, False, False)
+        cv_det = cv_detect(CAMERA_RGB_2, MODEL_RGB, CONF_THRESHOLD_RGB2, False, False)
         #TODO
+
+    ir_camera = ComputerVision("IR", detecting_ir, ..., states)
+    rgb1_camera = ComputerVision("RGB1", detecting_rgb1, ..., states)
+    rgb2_camera = ComputerVision("RGB2", detecting_rgb2, ..., states)
     
 
 def get_IoT_sensors(influx_getter : InfluxGetter) -> list[Sensor]:
