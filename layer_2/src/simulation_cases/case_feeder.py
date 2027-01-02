@@ -1,6 +1,6 @@
 from ..rmfuser.src.states import State, StateMeasured
 from ..rmfuser.src.environment import Environment, Metric
-from ..rmfuser.src.sensor import ScalarSensor, SimpleSensor, ComputerVision, LabelThreshold
+from ..rmfuser.src.sensor import ScalarSensor, SimpleSensor, ComputerVisionLegacy, LabelThreshold
 from ..rmfuser.src.fusion import FusionLibrary
 from ..rmfuser.src.simulation import Simulation
 
@@ -135,9 +135,9 @@ def main_feeder_simulation(fusion_methods : list[str] = None, iterations : int =
         return [bird_detected_state, bird_not_detected_state]
 
     cv_sensors = [
-        ComputerVision("06_cv_rgb", lambda env: get_bounding_boxes(env, 0.05), 
+        ComputerVisionLegacy("06_cv_rgb", lambda env: get_bounding_boxes(env, 0.05), 
                        analyse_bounding_boxes, cv_states_possible),
-        ComputerVision("07_cv_ir", lambda env: get_bounding_boxes(env, 0.3, 0.6), 
+        ComputerVisionLegacy("07_cv_ir", lambda env: get_bounding_boxes(env, 0.3, 0.6), 
                        analyse_bounding_boxes, cv_states_possible)
     ]
     all_sensors += cv_sensors
