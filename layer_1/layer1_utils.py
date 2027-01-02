@@ -4,7 +4,8 @@ import time
 import json
 import datetime
 
-from CV_InfraredCamera.infrared_utils import process_ir_frame
+from .CV_InfraredCamera.infrared_utils import process_ir_frame
+from .thirdparty.geti.utils import load_model
 
 class CV_Det:
     def __init__(self, is_detected : bool, how_many : int, certainties : list[float], 
@@ -133,3 +134,35 @@ def save_frame(save_path : Path, frame, verbose=False):
     cv2.imwrite(save_path, frame)
     if verbose:
         print(f"📸 Saved: {save_path}")
+
+
+def cv_detect(camera_number, model, conf_threshold, rotate = False, is_ir = False):
+    frame = take_frame(camera_number, rotate=rotate, is_ir=is_ir)
+    results = model(frame)  
+    count_birds = 0
+    conf_list = []
+    if is_ir:
+        for i in range(len(results.label_names)):
+            if results.label_names[i] == "Bird" and results.scores[i] > conf_threshold:
+                count_birds += 1
+                conf_list.append(results.scores[i])
+    else:
+        from .layer1_assets import MODEL_RGB
+        for box in results.boxes:
+            cls = int(box.cls[0])
+            conf = float(box.conf[0])
+            name = MODEL_RGB.names[cls]
+
+            if (name == "bird") and conf > conf_threshold:
+                conf_list.append(conf)
+                count_birds += 1
+
+    assert len(conf_list) == count_birds, \
+        f"Number of confidences ({len(conf_list)}) is not the same as bird count ({count_birds})"
+
+    if count_birds == 0:
+        output = CV_Det(False, 0, [], conf_threshold)
+    else:
+        output = CV_Det(True, count_birds, conf_list, conf_threshold)
+
+    return output
